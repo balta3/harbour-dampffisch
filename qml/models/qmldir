@@ -1,0 +1,4 @@
+#qmldir
+singleton GamesModel 1.0 GamesModel.qml
+singleton NewsModel 1.0 NewsModel.qml
+singleton ProfileModel 1.0 ProfileModel.qml
