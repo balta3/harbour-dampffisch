@@ -11,18 +11,6 @@ Page {
     allowedOrientations: Orientation.All
     Component.onCompleted: ProfileModel.reloadProfile()
 
-    Label {
-        anchors.fill: parent
-        anchors.margins: Theme.paddingLarge
-        visible: !ProfileModel.available
-        wrapMode: "WordWrap"
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        color: Theme.highlightColor
-        font.pixelSize: Theme.fontSizeLarge
-        text: qsTr("No Steam profile connected, pull down to add your profile.")
-    }
-
     SilicaListView {
         anchors.fill: parent
 
@@ -63,11 +51,16 @@ Page {
             description: ProfileModel.available ? ProfileModel.name + " - " + qsTr("Recently played games") : ""
         }
 
-
         delegate: RecentlyPlayedGameListItem {
             appid: model.appid
             name: model.name
             imgHash: model.img_icon_url
+        }
+
+        ViewPlaceholder {
+            enabled: !ProfileModel.available
+            text: qsTr("No Steam profile connected.")
+            hintText: qsTr("Pull down to add your profile.")
         }
     }
 }

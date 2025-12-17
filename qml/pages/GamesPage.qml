@@ -11,18 +11,6 @@ Page {
 
     onStatusChanged: if (status === PageStatus.Active) pageStack.pushAttached(Qt.resolvedUrl("ProfilePage.qml"));
 
-    Label {
-        anchors.fill: parent
-        anchors.margins: Theme.paddingLarge
-        visible: GamesModel.count == 0
-        wrapMode: "WordWrap"
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        color: Theme.highlightColor
-        font.pixelSize: Theme.fontSizeLarge
-        text: qsTr("No games to track yet, pull down to add your first game or swipe right to select one of your last played ones.")
-    }
-
     SilicaListView {
         id: listView
         anchors.fill: parent
@@ -43,6 +31,13 @@ Page {
             appid: model.appid
             name: model.name
             imageUrl: model.capsuleImageUrl
+        }
+
+        ViewPlaceholder {
+            enabled: listView.count == 0
+            text: qsTr("No games tracked.")
+            hintText: qsTr("Pull down to add your first game or " +
+                           "swipe right to select one of your last played ones.")
         }
     }
 

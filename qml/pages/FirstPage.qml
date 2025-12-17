@@ -26,30 +26,6 @@ Page {
         }
     }
 
-    Label {
-        anchors.fill: parent
-        anchors.margins: Theme.paddingLarge
-        visible: GamesModel.count == 0 && NewsModel.count == 0
-        wrapMode: "WordWrap"
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        color: Theme.highlightColor
-        font.pixelSize: Theme.fontSizeLarge
-        text: qsTr("No games to track yet, swipe right to manage your games.")
-    }
-
-    Label {
-        anchors.fill: parent
-        anchors.margins: Theme.paddingLarge
-        visible: GamesModel.count > 0 && NewsModel.count == 0
-        wrapMode: "WordWrap"
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        color: Theme.highlightColor
-        font.pixelSize: Theme.fontSizeLarge
-        text: qsTr("No news available, pull down to refresh.")
-    }
-
     SilicaListView {
         id: listView
         anchors.fill: parent
@@ -84,6 +60,18 @@ Page {
                 text: qsTr("Refresh")
                 onClicked: NewsModel.refresh()
             }
+        }
+
+        ViewPlaceholder {
+            enabled: listView.count == 0 && GamesModel.count == 0
+            text: qsTr("No games tracked.")
+            hintText: qsTr("Swipe right to manage your games.")
+        }
+
+        ViewPlaceholder {
+            enabled: listView.count == 0 && GamesModel.count > 0
+            text: qsTr("No news available.")
+            hintText: qsTr("Pull down to refresh.")
         }
     }
 }
