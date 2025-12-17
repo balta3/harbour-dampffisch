@@ -4,7 +4,7 @@ import Sailfish.Silica 1.0
 Item {
     id: steamGameImage
     property int fillMode: Image.PreserveAspectCrop
-    property string placeholderUrl: "/usr/share/harbour-dampffisch/qml/images/default-thumbnail.png"
+    property string placeholderUrl: Qt.resolvedUrl("../images/default-thumbnail.png")
     property int appid
     property string variant
     property string imageUrl
