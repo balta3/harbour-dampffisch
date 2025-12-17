@@ -40,6 +40,7 @@ DISTFILES += qml/harbour-dampffisch.qml \
     qml/pages/LicensePage.qml \
     qml/pages/NewsDetailPage.qml \
     qml/pages/ProfilePage.qml \
+    qml/modules/*/*/*.* \
     rpm/harbour-dampffisch.changes \
     rpm/harbour-dampffisch.changes.in \
     rpm/harbour-dampffisch.changes.run.in \
@@ -58,3 +59,5 @@ CONFIG += sailfishapp_i18n
 # following TRANSLATIONS line. And also do not forget to
 # modify the localized app name in the the .desktop file.
 TRANSLATIONS += translations/harbour-dampffisch-de.ts
+
+QML_IMPORT_PATH += qml/modules

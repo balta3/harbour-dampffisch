@@ -1,2 +1,4 @@
 *.pro.user
 
+libs/opal-translations
+libs/opal-docs
