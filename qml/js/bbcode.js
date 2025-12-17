@@ -24,8 +24,8 @@ function bbcodeToHtml(input, width, linkColor) {
 
     // URL mit Text: [url=...]"Text"[/url] – erlaubt auch [url="..."]Text[/url]
     s = s.replace(
-        /\[url=(?:"|')?(https?:\/\/[^\]"']+)(?:"|')?\](.*?)\[\/url\]/gi,
-        '<a href="$1">$2</a>'
+        /\[url=(?:"|')?(https?:\/\/[^\]"']+)(?:"|')?(\s+style=".*?")?(\s+buttoncolor=".*?")?\](.*?)\[\/url\]/gi,
+        '<a href="$1">$4</a>'
     )
 
     // URL: [url]https://…[/url]
