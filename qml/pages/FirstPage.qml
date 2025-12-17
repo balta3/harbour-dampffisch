@@ -2,6 +2,8 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Share 1.0
 
+import Opal.SmartScrollbar 1.0
+
 import "../delegates"
 import "../models"
 import "../js/storage.js" as Storage
@@ -31,8 +33,17 @@ Page {
         anchors.fill: parent
         header: PageHeader { title: qsTr("News") }
 
-        model: NewsModel
+        SmartScrollbar {
+            flickable: listView
+            smartWhen: listView.count > 50
 
+            readonly property var scrollItem: !!flickable ?
+                flickable.itemAt(flickable.contentX, flickable.contentY) : null
+            readonly property int scrollIndex: !!flickable ?
+                flickable.indexAt(flickable.contentX, flickable.contentY) : -1
+
+            text: "%1 / %2".arg(scrollIndex + 2).arg(flickable.count)
+            description: !!scrollItem ? scrollItem.formattedDate : ""
         delegate: NewsListItem {
             appid: model.appid
             title: model.title
@@ -51,6 +62,7 @@ Page {
                                           newsUrl: model.url })
         }
 
+        model: NewsModel
         PullDownMenu {
             MenuItem {
                 text: qsTr("About")
