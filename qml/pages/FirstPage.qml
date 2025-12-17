@@ -44,25 +44,11 @@ Page {
 
             text: "%1 / %2".arg(scrollIndex + 2).arg(flickable.count)
             description: !!scrollItem ? scrollItem.formattedDate : ""
-        delegate: NewsListItem {
-            appid: model.appid
-            title: model.title
-            feedlabel: model.feedlabel
-            date: model.date
-            imageUrl: model.thumbnailImageUrl
-            newsUrl: model.url
-            onClicked: pageStack.push(Qt.resolvedUrl("NewsDetailPage.qml"),
-                                      {
-                                          title: model.title,
-                                          date: model.date,
-                                          feedlabel: model.feedlabel,
-                                          contents: model.contents,
-                                          appid: model.appid,
-                                          imageUrl: model.headerImageUrl,
-                                          newsUrl: model.url })
         }
 
         model: NewsModel
+        delegate: NewsListItem {}
+
         PullDownMenu {
             MenuItem {
                 text: qsTr("About")

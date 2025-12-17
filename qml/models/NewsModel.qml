@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick 2.0
+import Nemo.Configuration 1.0
 
 import "../js/steamapi.js" as SteamAPI
 import "../js/storage.js" as Storage
@@ -63,6 +64,7 @@ ListModel {
                     "date": news.date,
                     "feedlabel": news.feedlabel,
                     "appid": news.appid,
+                    "gameName": game.name,
                     "thumbnailImageUrl": game.capsuleImageUrl,
                     "headerImageUrl": game.headerImageUrl
                 })

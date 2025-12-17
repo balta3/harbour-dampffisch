@@ -19,13 +19,13 @@ Page {
         header: PageHeader { title: qsTr("Games") }
 
         PullDownMenu {
-             MenuItem {
-                 text: qsTr("Add new game")
-                 onClicked: {
-                     pageStack.push(Qt.resolvedUrl("FindGameDialog.qml"));
-                 }
-             }
-         }
+            MenuItem {
+                text: qsTr("Add new game")
+                onClicked: {
+                    pageStack.push(Qt.resolvedUrl("FindGameDialog.qml"));
+                }
+            }
+        }
 
         SmartScrollbar {
             flickable: listView

@@ -1,101 +1,111 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Share 1.0
+import Nemo.Configuration 1.0
+import Opal.Delegates 1.0 as D
 
 import "../components"
-import "../."
 
-ListItem {
-    id: newsListItem
+D.ThreeLineDelegate {
+    id: root
 
-    property int appid
-    property string feedlabel
-    property string title
-    property int date
-    property string imageUrl
-    property string newsUrl
+    readonly property string formattedDate: Format.formatDate(new Date(model.date * 1000), Formatter.DateMedium)
 
-    contentHeight: contentRow.height + separatorBottom.height
+    showOddEven: true
+    title: model.gameName
+    text: model.title
+    description: formattedDate + (model.feedlabel != "Community Announcements" ? " • " + model.feedlabel : "")
 
-    LinkShareAction {
-        id: shareAction
+    titleLabel {
+        wrapped: false
+        palette.primaryColor: isNewConfig.value ? Theme.highlightColor : Theme.secondaryHighlightColor
+    }
+
+    textLabel {
+        wrapped: true
+        palette.primaryColor: isNewConfig.value ? Theme.primaryColor : Theme.secondaryColor
     }
 
     menu: ContextMenu {
         MenuItem {
             text: qsTr("Open externally")
-            onClicked: Qt.openUrlExternally(newsListItem.newsUrl)
+            onClicked: Qt.openUrlExternally(model.url)
         }
         MenuItem {
             text: qsTr("Share link")
-            onClicked: shareAction.shareLink(newsListItem.title, newsListItem.newsUrl)
+            onClicked: shareAction.shareLink(model.title, model.url)
+        }
+        MenuItem {
+            text: isNewConfig.value ? qsTr("Mark as read") : qsTr("Mark as unread")
+            onClicked: isNewConfig.value = !isNewConfig.value
         }
     }
 
-    Row {
-        id: contentRow
-        x: Theme.horizontalPageMargin
-        width: parent.width - 2*x
-        spacing: Theme.paddingSmall
+    onClicked: {
+        isNewConfig.value = false
+        pageStack.push(Qt.resolvedUrl("../pages/NewsDetailPage.qml"), {
+            title: model.title,
+            date: model.date,
+            feedlabel: model.feedlabel,
+            contents: model.contents,
+            appid: model.model.appid,
+            imageUrl: model.headerImageUrl,
+            newsUrl: model.url
+        })
+    }
+
+    ConfigurationValue {
+        id: isNewConfig
+        key: isNewStatusConfig.itemPath(model.appid, model.url)
+        defaultValue: true
+    }
+
+    GlassItem {
+        parent: titleLabel
+        visible: isNewConfig.value
+        width: Theme.itemSizeSmall
+        height: Theme.itemSizeSmall
+        anchors {
+            horizontalCenter: parent.left
+            horizontalCenterOffset: -root.padding.effectiveLeft
+            verticalCenter: parent.verticalCenter
+        }
+        radius: 0.14
+        falloffRadius: 0.13
+        color: Theme.highlightColor
+    }
+
+    Item {
+        z: -1
+        opacity: Theme.opacityFaint
+        anchors {
+            left: parent.left
+            leftMargin: -root.padding.effectiveLeft
+            right: parent.right
+            top: parent.top
+            topMargin: -root.padding.effectiveTop
+        }
 
         SteamGameImage {
-            id: thumbnailImage
+            id: banner
 
-            width: 231
-            height: 87
+            width: root.width
+            height: root.contentHeight
 
-            appid: newsListItem.appid
-            imageUrl: newsListItem.imageUrl
+            appid: model.appid
+            imageUrl: model.thumbnailImageUrl
             variant: variants.capsule
         }
 
-        Column {
-            id: column
-            width: parent.width - thumbnailImage.width - parent.spacing
-            spacing: Theme.paddingSmall
-
-            Label {
-                text: new Date(newsListItem.date*1000).toLocaleDateString()
-
-                width: parent.width
-                wrapMode: Text.WordWrap
-
-                font.pixelSize: Theme.fontSizeTiny
-                truncationMode: TruncationMode.Fade
-            }
-            Label {
-                text: newsListItem.title
-
-                width: parent.width
-                wrapMode: Text.WordWrap
-
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.highlightColor
-                truncationMode: TruncationMode.Fade
-            }
-            Label {
-                text: newsListItem.feedlabel
-
-                width: parent.width
-                wrapMode: Text.WordWrap
-
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                truncationMode: TruncationMode.Fade
-            }
-            Item {
-                width: 1
-                height: Theme.paddingSmall
-            }
+        OpacityRampEffect {
+            sourceItem: banner
+            direction: OpacityRamp.RightToLeft
+            slope: 2.0
+            offset: 0.3
         }
     }
 
-    Separator {
-        id: separatorBottom
-        visible: index < (listView.count - 1)
-        x: Theme.horizontalPageMargin
-        width: parent.width - 2*x
-        anchors.top: contentRow.bottom
-        color: Theme.primaryColor
+    LinkShareAction {
+        id: shareAction
     }
 }
