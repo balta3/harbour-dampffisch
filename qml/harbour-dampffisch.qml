@@ -32,5 +32,15 @@ ApplicationWindow {
         function itemPath(appid, url) {
             return path + appid + "/" + Qt.md5(url)
         }
+
+        function markAllRead() {
+            var count = NewsModel.count;
+            console.log("marking all %1 entries as read...".arg(count))
+
+            for (var i = 0; i < count; ++i) {
+                var item = NewsModel.get(i)
+                setValue(itemPath(item.appid, item.url), false)
+            }
+        }
     }
 }

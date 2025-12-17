@@ -55,6 +55,14 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"));
             }
             MenuItem {
+                text: qsTr("Mark all as read")
+                onClicked: {
+                    Remorse.popupAction(newspage, qsTr("Marking all entries as read"), function(){
+                        isNewStatusConfig.markAllRead()
+                    }, 5000)
+                }
+            }
+            MenuItem {
                 text: qsTr("Refresh")
                 onClicked: NewsModel.refresh()
             }
