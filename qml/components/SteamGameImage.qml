@@ -72,5 +72,10 @@ Item {
         cache: true
         smooth: true
         source: getImageUrl(steamGameImage.appid)
+
+        sourceSize {
+            width: width
+            height: height
+        }
     }
 }
