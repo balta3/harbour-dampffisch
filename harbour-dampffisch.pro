@@ -60,4 +60,5 @@ CONFIG += sailfishapp_i18n
 # modify the localized app name in the the .desktop file.
 TRANSLATIONS += translations/harbour-dampffisch-de.ts
 
-QML_IMPORT_PATH += qml/modules
+# Enable Opal modules
+include(libs/opal.pri)
