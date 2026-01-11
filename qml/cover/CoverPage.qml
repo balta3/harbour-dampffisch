@@ -1,22 +1,24 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
 
 import "../components"
 import "../models"
 
 CoverBackground {
+    id: root
 
     property int currentCoverIndex: 0
+    property int currentUnreadCount: Math.floor(newsSlider.width / root.width)
+    property int maxCoverIndex: Math.min(currentUnreadCount, 10) - 1
 
     function increment() {
-        if (currentCoverIndex === (Math.min(NewsModel.count, 10) - 1)) {
+        if (currentCoverIndex >= maxCoverIndex) {
             currentCoverIndex = 0
         } else {
             currentCoverIndex++
         }
     }
-
-    id: coverBackground
 
     Timer {
         id: timer
@@ -29,7 +31,7 @@ CoverBackground {
 
     Label {
         anchors.fill: parent
-        visible: GamesModel.count == 0 && NewsModel.count == 0
+        visible: GamesModel.count == 0 && currentUnreadCount == 0
         wrapMode: "WordWrap"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -40,7 +42,7 @@ CoverBackground {
 
     Label {
         anchors.fill: parent
-        visible: GamesModel.count > 0 && NewsModel.count == 0
+        visible: GamesModel.count > 0 && currentUnreadCount == 0
         wrapMode: "WordWrap"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -50,20 +52,37 @@ CoverBackground {
     }
 
     Row {
+        id: newsSlider
         x: currentCoverIndex * parent.width * -1
-        height: parent.height
+        width: childrenRect.width
+        height: root.height - coverActionArea.height
 
         Behavior on x {
-            NumberAnimation { duration: currentCoverIndex === (Math.min(NewsModel.count, 10) - 1) ? 0 : 250 }
+            NumberAnimation { duration: currentCoverIndex >= maxCoverIndex ? 0 : 250 }
         }
 
         Repeater {
             model: NewsModel
 
-            Rectangle {
-                width: coverBackground.width
-                height: coverBackground.height
-                color: "#00000000"
+            Item {
+                visible: isNewConfig.value
+                width: visible ? root.width : 0
+                height: visible ? parent.height : 0
+
+                onVisibleChanged: {
+                    // Workaround: text is invisible after marking an
+                    // entry as "unread". Resetting the elide mode fixes this.
+                    if (visible) {
+                        titleLabel.elide = Text.ElideNone
+                        titleLabel.elide = Text.ElideRight
+                    }
+                }
+
+                ConfigurationValue {
+                    id: isNewConfig
+                    key: isNewStatusConfig.itemPath(model.appid, model.url)
+                    defaultValue: true
+                }
 
                 SteamGameImage {
                     id: headerImage
@@ -78,37 +97,28 @@ CoverBackground {
                     imageUrl: model.headerImageUrl
                 }
 
-                Column {
-                    anchors.top: headerImage.bottom
-                    anchors.bottom: parent.Bottom
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    spacing: Theme.paddingSmall
+                Label {
+                    id: titleLabel
 
-                    Item {
-                        width: 1
-                        height: Theme.paddingSmall
+                    anchors {
+                        top: headerImage.bottom
+                        bottom: parent.bottom
+                        left: parent.left
+                        right: parent.right
+                        margins: Theme.paddingMedium
                     }
 
-                    Label {
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.paddingMedium
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.paddingMedium
-                        text: model.title
-                        font.bold: true
-                        wrapMode: Text.WordWrap
-                        font.pixelSize: Theme.fontSizeSmall
-                        truncationMode: TruncationMode.Fade
-                    }
+                    text: model.title
+                    color: Theme.primaryColor
+                    wrapMode: Text.Wrap
+                    elide: Text.ElideRight
+                    font.pixelSize: Theme.fontSizeMedium
                 }
             }
         }
     }
 
     CoverActionList {
-        id: coverAction
-
         CoverAction {
             iconSource: "image://theme/icon-cover-refresh"
             onTriggered: NewsModel.refresh()
