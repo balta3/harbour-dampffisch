@@ -16,6 +16,7 @@ function bbcodeToHtml(input, width, linkColor) {
     s = s.replace(/\[i\](.*?)\[\/i\]/gi, "<i>$1</i>")
     s = s.replace(/\[u\](.*?)\[\/u\]/gi, "<u>$1</u>")
     s = s.replace(/\[p\](.*?)\[\/p\]/gi, "<p>$1</p>")
+    s = s.replace(/\[p align="(.*?)"\](.*?)\[\/p\]/gi, "<p align='$1'>$2</p>")
     s = s.replace(/\[h1\](.*?)\[\/h1\]/gi, "<h1>$1</h1>")
     s = s.replace(/\[h2\](.*?)\[\/h2\]/gi, "<h2>$1</h2>")
     s = s.replace(/\[h3\](.*?)\[\/h3\]/gi, "<h3>$1</h3>")
@@ -23,8 +24,8 @@ function bbcodeToHtml(input, width, linkColor) {
 
     // URL mit Text: [url=...]"Text"[/url] – erlaubt auch [url="..."]Text[/url]
     s = s.replace(
-        /\[url=(?:"|')?(https?:\/\/[^\]"']+)(?:"|')?\](.*?)\[\/url\]/gi,
-        '<a href="$1">$2</a>'
+        /\[url=(?:"|')?(https?:\/\/[^\]"']+)(?:"|')?(\s+style=".*?")?(\s+buttoncolor=".*?")?\](.*?)\[\/url\]/gi,
+        '<a href="$1">$4</a>'
     )
 
     // URL: [url]https://…[/url]

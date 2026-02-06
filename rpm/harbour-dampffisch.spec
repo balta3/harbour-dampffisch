@@ -1,3 +1,7 @@
+# >> macros
+%define __provides_exclude_from ^%{_datadir}/.*$
+# << macros
+
 Name:       harbour-dampffisch
 
 Summary:    Steam application for SailfishOS

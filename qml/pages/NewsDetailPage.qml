@@ -22,6 +22,7 @@ Page {
     }
 
     SilicaFlickable {
+        id: flick
         anchors.fill: parent
         contentHeight: thumbnailImage.height + contentColumn.height
 
@@ -35,6 +36,8 @@ Page {
                 onClicked: shareAction.shareLink(newsDetailPage.title, newsDetailPage.newsUrl)
             }
         }
+
+        VerticalScrollDecorator { flickable: flick }
 
         SteamGameImage {
             id: thumbnailImage

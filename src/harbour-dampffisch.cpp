@@ -16,5 +16,15 @@ int main(int argc, char *argv[])
     //
     // To display the view, call "show()" (will show fullscreen on device).
 
-    return SailfishApp::main(argc, argv);
+    QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
+    app->setOrganizationName("dev.your-cloud"); // needed for Sailjail
+    app->setApplicationName("dampffisch");
+    QScopedPointer<QQuickView> view(SailfishApp::createView());
+
+    // add module search path so Opal modules can be found
+    view->engine()->addImportPath(SailfishApp::pathTo("qml/modules").toString());
+
+    view->setSource(SailfishApp::pathToMainQml());
+    view->show();
+    return app->exec();
 }

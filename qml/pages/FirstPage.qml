@@ -1,6 +1,15 @@
+/*
+ * This file is part of Dampffisch.
+ * SPDX-FileCopyrightText: 2025 Marcel Witte
+ * SPDX-FileCopyrightText: 2025-2026 Mirian Margiani
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Share 1.0
+
+import Opal.SmartScrollbar 1.0
 
 import "../delegates"
 import "../models"
@@ -26,54 +35,26 @@ Page {
         }
     }
 
-    Label {
-        anchors.fill: parent
-        anchors.margins: Theme.paddingLarge
-        visible: GamesModel.count == 0 && NewsModel.count == 0
-        wrapMode: "WordWrap"
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        color: Theme.highlightColor
-        font.pixelSize: Theme.fontSizeLarge
-        text: qsTr("No games to track yet, swipe right to manage your games.")
-    }
-
-    Label {
-        anchors.fill: parent
-        anchors.margins: Theme.paddingLarge
-        visible: GamesModel.count > 0 && NewsModel.count == 0
-        wrapMode: "WordWrap"
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        color: Theme.highlightColor
-        font.pixelSize: Theme.fontSizeLarge
-        text: qsTr("No news available, pull down to refresh.")
-    }
-
     SilicaListView {
         id: listView
         anchors.fill: parent
         header: PageHeader { title: qsTr("News") }
 
-        model: NewsModel
+        SmartScrollbar {
+            flickable: listView
+            smartWhen: listView.count > 50
 
-        delegate: NewsListItem {
-            appid: model.appid
-            title: model.title
-            feedlabel: model.feedlabel
-            date: model.date
-            imageUrl: model.thumbnailImageUrl
-            newsUrl: model.url
-            onClicked: pageStack.push(Qt.resolvedUrl("NewsDetailPage.qml"),
-                                      {
-                                          title: model.title,
-                                          date: model.date,
-                                          feedlabel: model.feedlabel,
-                                          contents: model.contents,
-                                          appid: model.appid,
-                                          imageUrl: model.headerImageUrl,
-                                          newsUrl: model.url })
+            readonly property var scrollItem: !!flickable ?
+                flickable.itemAt(flickable.contentX, flickable.contentY) : null
+            readonly property int scrollIndex: !!flickable ?
+                flickable.indexAt(flickable.contentX, flickable.contentY) : -1
+
+            text: "%1 / %2".arg(scrollIndex + 2).arg(flickable.count)
+            description: !!scrollItem ? scrollItem.formattedDate : ""
         }
+
+        model: NewsModel
+        delegate: NewsListItem {}
 
         PullDownMenu {
             MenuItem {
@@ -81,9 +62,29 @@ Page {
                 onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"));
             }
             MenuItem {
+                text: qsTr("Mark all as read")
+                onClicked: {
+                    Remorse.popupAction(newspage, qsTr("Marking all entries as read"), function(){
+                        isNewStatusConfig.markAllRead()
+                    }, 5000)
+                }
+            }
+            MenuItem {
                 text: qsTr("Refresh")
                 onClicked: NewsModel.refresh()
             }
+        }
+
+        ViewPlaceholder {
+            enabled: listView.count == 0 && GamesModel.count == 0
+            text: qsTr("No games tracked.")
+            hintText: qsTr("Swipe right to manage your games.")
+        }
+
+        ViewPlaceholder {
+            enabled: listView.count == 0 && GamesModel.count > 0
+            text: qsTr("No news available.")
+            hintText: qsTr("Pull down to refresh.")
         }
     }
 }
